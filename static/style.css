@@ -420,6 +420,37 @@ input[type="password"] {
   font-size: .9em;
 }
 
+.sparr .vagar {
+  margin: .4rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: .25rem;
+  color: var(--svag);
+}
+
+.sparr kbd {
+  padding: .05rem .35rem;
+  border: 1px solid var(--linje);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--papper);
+  font-size: .85em;
+}
+
+.diagnos {
+  margin: 1.25rem 0 0;
+  padding: .85rem;
+  border: 1px solid var(--linje);
+  border-radius: 10px;
+  background: var(--papper);
+  font-size: .9rem;
+}
+
+.diagnos p { margin: 0 0 .5rem; }
+.diagnos dl { margin: 0; display: grid; gap: .5rem; }
+.diagnos dt { color: var(--svag); font-size: .85rem; }
+.diagnos dd { margin: .1rem 0 0; overflow-wrap: anywhere; }
+
 .sparr-knappar {
   display: flex;
   flex-wrap: wrap;
@@ -448,6 +479,7 @@ button.lank {
 button.lank:hover { color: var(--text); }
 
 .tagg.varning { border-color: var(--minus); color: var(--minus); }
+.diagnos .varning { color: var(--minus); }
 
 /* --- minus alltid rött, sist så inget annat hinner före --- */
 

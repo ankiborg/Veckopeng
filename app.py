@@ -85,7 +85,29 @@ def _krav_pa_lagring():
         return None
     # 200, inte 503: Railways healthcheck läser statuskoden och skulle tolka
     # en felkod som en trasig deploy och starta om tjänsten i en loop.
-    return render_template("setup.html", sparrsida=True)
+    return _setup_sidan()
+
+
+def _setup_sidan():
+    """Instruktionerna plus vad appen faktiskt ser.
+
+    Sökvägarna skrivs ut. Utan dem blir "varför är spärren kvar?" en
+    gissningslek – VECKOPENG_DB vinner över volymen och är lätt att ha
+    glömt att man satte för flera månader sedan.
+    """
+    return render_template(
+        "setup.html",
+        sparrsida=True,
+        db_sokvag=db.db_path(),
+        volym=os.environ.get("RAILWAY_VOLUME_MOUNT_PATH", "").strip(),
+        veckopeng_db=os.environ.get("VECKOPENG_DB", "").strip(),
+    )
+
+
+@app.get("/lagring")
+def setup():
+    """Instruktionerna som egen sida, nåbar även efter "fortsätt ändå"."""
+    return _setup_sidan()
 
 
 @app.post("/lagring/fortsatt")

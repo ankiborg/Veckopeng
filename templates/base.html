@@ -40,9 +40,9 @@
     {% if not sparas_sakert and not sparrsida %}
       <div class="larm">
         <strong>Barnen och saldona sparas inte.</strong>
-        Appen har ingen volym på Railway, så allt försvinner vid nästa deploy.
-        Ladda ner en säkerhetskopia nedan nu. Lägg sedan till en volym
-        (tjänsten → <em>+ Volume</em>, montera på <code>/data</code>).
+        Appen har ingen volym på Railway, så allt försvinner nästa gång
+        tjänsten startar om. Ladda ner en säkerhetskopia nedan nu.
+        <a href="{{ url_for('setup') }}">Så fixar du det</a>.
       </div>
     {% endif %}
 

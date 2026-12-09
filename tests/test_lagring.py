@@ -56,7 +56,7 @@ def test_osaker_lagring_sparrar_appen(bygg):
     sidan = c.get("/").data.decode()
 
     assert "Saldona sparas inte" in sidan
-    assert "+ Volume" in sidan
+    assert "Add Volume" in sidan
     assert "Vi är skyldiga totalt" not in sidan
 
 
@@ -202,3 +202,35 @@ def test_gammal_kopia_paminner_igen(bygg):
     conn.close()
 
     assert "dagar sedan" in c.get("/").data.decode()
+
+
+# --- diagnosen på spärrsidan --------------------------------------------
+
+
+def test_sparrsidan_visar_var_databasen_hamnar(bygg, tmp_path):
+    """Utan sökvägarna blir "varför är spärren kvar?" en gissningslek."""
+    c = bygg(**RAILWAY)
+    sidan = c.get("/").data.decode()
+
+    assert str(tmp_path / "test.db") in sidan
+    assert "Volym hittad" in sidan
+
+
+def test_sparrsidan_varnar_nar_veckopeng_db_vinner_over_volymen(bygg, tmp_path):
+    """Fällan från första deployen: VECKOPENG_DB pekar bredvid volymen."""
+    volym = tmp_path / "vol"
+    volym.mkdir()
+    c = bygg(**RAILWAY, RAILWAY_VOLUME_MOUNT_PATH=str(volym))  # VECKOPENG_DB = tmp_path
+    sidan = c.get("/").data.decode()
+
+    assert "VECKOPENG_DB är satt" in sidan
+    assert "vinner över volymen" in sidan
+
+
+def test_instruktionerna_gar_att_na_efter_fortsatt_anda(bygg):
+    """Har man klickat förbi ska vägen tillbaka till stegen finnas kvar."""
+    c = bygg(**RAILWAY)
+    c.post("/lagring/fortsatt")
+
+    assert "Så fixar du det" in c.get("/").data.decode()
+    assert "Add Volume" in c.get("/lagring").data.decode()

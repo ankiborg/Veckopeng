@@ -86,6 +86,15 @@ Momsläget avrundar nedåt – hellre en cent över än en för lite i kassan.
   satt kvar i sex veckor medan saldona stod på spel, och försvann sedan med
   dem. Det som måste åtgärdas ska stå i vägen, inte vid sidan av –
   `_krav_pa_lagring` i `app.py` renderar `setup.html` i stället för appen.
+- **`VECKOPENG_DB` vinner över volymen.** Sattes den vid första deployen
+  (augusti) pekar den kvar, och monteras volymen någon annanstans skriver
+  appen utanför den utan att något ser fel ut. Spärrsidan skriver därför ut
+  både sökvägen, volymen och variabeln.
+- **Railway flyttar på volymknappen.** Dokumentationen och supportforumet
+  ger tre olika vägar (Settings → Volumes → Add Volume, högerklick på
+  tjänsten → Attach Volume, Ctrl+K). Spärrsidan listar alla tre i stället
+  för att påstå en. `RAILWAY_VOLUME_MOUNT_PATH` sätts däremot automatiskt
+  av Railway när en volym är kopplad – den ska aldrig sättas för hand.
 - **Spärrsidan svarar 200, inte 503.** Railways healthcheck läser statuskoden
   och skulle tolka en felkod som en trasig deploy och starta om i en loop.
 - **Spärren registreras före `_accrue`.** `before_request` körs i

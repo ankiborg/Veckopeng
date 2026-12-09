@@ -18,18 +18,47 @@
     </p>
 
     <ol class="steg">
-      <li>Öppna <strong>Railway</strong> och gå till tjänsten Veckopeng.</li>
-      <li>Klicka på <strong>+ Volume</strong> (finns under tjänstens
-          inställningar, eller via högerklick på tjänsten i Canvas).</li>
-      <li>Montera den på <code>/data</code> och spara.</li>
-      <li>Railway startar om tjänsten. Ladda sedan om den här sidan –
-          försvinner den har det funkat.</li>
+      <li>Öppna <strong>Railway</strong> och projektet med Veckopeng.</li>
+      <li>
+        Skapa en volym. Railway har flyttat på den här knappen, så prova i
+        tur och ordning:
+        <ul class="vagar">
+          <li>tjänstens <strong>Settings</strong> → <strong>Volumes</strong>
+              → <strong>Add Volume</strong></li>
+          <li>högerklick på tjänstens ruta → <strong>Attach Volume</strong></li>
+          <li><kbd>Ctrl</kbd>+<kbd>K</kbd> och skriv <em>volume</em></li>
+        </ul>
+        Blir du tillfrågad vilken tjänst den hör till: välj Veckopeng.
+      </li>
+      <li>Sätt <strong>Mount path</strong> till <code>/data</code>.</li>
+      <li>Spara och <strong>deploya om</strong> tjänsten. Volymen kopplas in
+          när containern startar, inte när den byggs.</li>
+      <li>Ladda om den här sidan. Försvinner den har det funkat.</li>
     </ol>
 
-    <p class="hjalp">
-      Volymen hittas automatiskt när den finns. Du behöver inte sätta någon
-      variabel, och <code>VECKOPENG_DB</code> ska inte peka någon annanstans.
-    </p>
+    <div class="diagnos">
+      <p><strong>Så ser appen det just nu:</strong></p>
+      <dl>
+        <dt>Databasen skrivs till</dt>
+        <dd><code>{{ db_sokvag }}</code></dd>
+        <dt>Volym hittad</dt>
+        <dd>
+          {% if volym %}<code>{{ volym }}</code>
+          {% else %}<span class="varning">nej</span>{% endif %}
+        </dd>
+        {% if veckopeng_db %}
+          <dt>VECKOPENG_DB är satt</dt>
+          <dd>
+            <code>{{ veckopeng_db }}</code>
+            <span class="varning">
+              – den vinner över volymen. Antingen monterar du volymen på
+              exakt den sökvägen, eller så tar du bort variabeln under
+              Variables.
+            </span>
+          </dd>
+        {% endif %}
+      </dl>
+    </div>
 
     <div class="sparr-knappar">
       <a class="knapp plus" href="{{ url_for('download_backup') }}">
