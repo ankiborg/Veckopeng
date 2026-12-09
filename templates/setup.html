@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Fixa lagringen – Veckopeng{% endblock %}
+
+{% block content %}
+  <section class="sparr">
+    <h1>Saldona sparas inte</h1>
+
+    <p class="ingress">
+      Appen har ingen volym på Railway. Railways disk nollställs varje gång
+      tjänsten startas om – vid en deploy, men också av sig själv. Allt som
+      står här försvinner nästa gång det händer.
+    </p>
+
+    <p class="ingress">
+      Det har redan hänt <strong>två gånger</strong>. Därför den här sidan i
+      stället för en ruta högst upp: den förra gick att skrolla förbi.
+    </p>
+
+    <ol class="steg">
+      <li>Öppna <strong>Railway</strong> och projektet med Veckopeng.</li>
+      <li>
+        Skapa en volym. Railway har flyttat på den här knappen, så prova i
+        tur och ordning:
+        <ul class="vagar">
+          <li>tjänstens <strong>Settings</strong> → <strong>Volumes</strong>
+              → <strong>Add Volume</strong></li>
+          <li>högerklick på tjänstens ruta → <strong>Attach Volume</strong></li>
+          <li><kbd>Ctrl</kbd>+<kbd>K</kbd> och skriv <em>volume</em></li>
+        </ul>
+        Blir du tillfrågad vilken tjänst den hör till: välj Veckopeng.
+      </li>
+      <li>Sätt <strong>Mount path</strong> till <code>/data</code>.</li>
+      <li>Spara och <strong>deploya om</strong> tjänsten. Volymen kopplas in
+          när containern startar, inte när den byggs.</li>
+      <li>Ladda om den här sidan. Försvinner den har det funkat.</li>
+    </ol>
+
+    <div class="diagnos">
+      <p><strong>Så ser appen det just nu:</strong></p>
+      <dl>
+        <dt>Databasen skrivs till</dt>
+        <dd><code>{{ db_sokvag }}</code></dd>
+        <dt>Volym hittad</dt>
+        <dd>
+          {% if volym %}<code>{{ volym }}</code>
+          {% else %}<span class="varning">nej</span>{% endif %}
+        </dd>
+        {% if veckopeng_db %}
+          <dt>VECKOPENG_DB är satt</dt>
+          <dd>
+            <code>{{ veckopeng_db }}</code>
+            <span class="varning">
+              – den vinner över volymen. Antingen monterar du volymen på
+              exakt den sökvägen, eller så tar du bort variabeln under
+              Variables.
+            </span>
+          </dd>
+        {% endif %}
+      </dl>
+    </div>
+
+    <div class="sparr-knappar">
+      <a class="knapp plus" href="{{ url_for('download_backup') }}">
+        Ladda ner det som finns nu
+      </a>
+      <form method="post" action="{{ url_for('skip_setup') }}">
+        <button type="submit" class="lank">Fortsätt ändå</button>
+      </form>
+    </div>
+
+    <p class="hjalp">
+      "Fortsätt ändå" gäller tills du stänger webbläsaren. Appen fungerar,
+      men det du skriver in kan försvinna när som helst.
+    </p>
+  </section>
+{% endblock %}

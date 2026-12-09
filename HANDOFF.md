@@ -26,15 +26,23 @@ gör det, och en säkerhetskopia går att ladda ner och läsa in från startsida
 69 tester gröna. Appen är klickad igenom i webbläsare i ljust och mörkt läge,
 och provkörd under gunicorn med lösenord och volym påslaget.
 
+**2026-12-09:** Saldona försvann en ANDRA gång – volymen hade fortfarande
+inte lagts till, och den röda varningsrutan högst upp gick att skrolla förbi
+i sex veckor. Ingen säkerhetskopia fanns, så datan gick inte att rädda.
+Därför: varningen är nu en **spärrsida** som ersätter hela appen tills
+volymen finns, nya barn kan läggas in med ingående saldo direkt, och
+startsidan visar hur gammal den senaste säkerhetskopian är. 84 tester gröna.
+
 ## Railway
 
 Appen är byggd för att köras där, men **två inställningar är inte valfria**:
 
-1. **En volym.** Railways filsystem nollställs vid varje deploy. Utan volym
-   raderas alla saldon nästa gång någon pushar – det har hänt en gång.
-   Appen hittar volymen själv via `RAILWAY_VOLUME_MOUNT_PATH`; `VECKOPENG_DB`
-   behövs inte längre men vinner om den är satt. Saknas volymen visar appen
-   ett rött larm överst.
+1. **En volym.** Railways filsystem nollställs vid varje omstart – vid en
+   deploy, men också av sig själv. Utan volym raderas alla saldon – det har
+   hänt **två gånger**. Appen hittar volymen själv via
+   `RAILWAY_VOLUME_MOUNT_PATH`; `VECKOPENG_DB` behövs inte längre men vinner
+   om den är satt. Saknas volymen går appen inte att använda: en spärrsida
+   med instruktionerna ersätter hela appen tills volymen finns.
 2. **`VECKOPENG_LOSENORD` satt.** Adressen är publik. Utan lösenord kan vem
    som helst som hittar den läsa och ändra barnens pengar.
 
@@ -73,6 +81,28 @@ Momsläget avrundar nedåt – hellre en cent över än en för lite i kassan.
 **Ändrad veckopeng gäller bara framåt.** Redan bokförda lördagar rörs inte.
 
 ## Fällor som redan kostat tid
+
+- **En varning bredvid innehållet blir inte läst.** Den röda rutan högst upp
+  satt kvar i sex veckor medan saldona stod på spel, och försvann sedan med
+  dem. Det som måste åtgärdas ska stå i vägen, inte vid sidan av –
+  `_krav_pa_lagring` i `app.py` renderar `setup.html` i stället för appen.
+- **`VECKOPENG_DB` vinner över volymen.** Sattes den vid första deployen
+  (augusti) pekar den kvar, och monteras volymen någon annanstans skriver
+  appen utanför den utan att något ser fel ut. Spärrsidan skriver därför ut
+  både sökvägen, volymen och variabeln.
+- **Railway flyttar på volymknappen.** Dokumentationen och supportforumet
+  ger tre olika vägar (Settings → Volumes → Add Volume, högerklick på
+  tjänsten → Attach Volume, Ctrl+K). Spärrsidan listar alla tre i stället
+  för att påstå en. `RAILWAY_VOLUME_MOUNT_PATH` sätts däremot automatiskt
+  av Railway när en volym är kopplad – den ska aldrig sättas för hand.
+- **Spärrsidan svarar 200, inte 503.** Railways healthcheck läser statuskoden
+  och skulle tolka en felkod som en trasig deploy och starta om i en loop.
+- **Spärren registreras före `_accrue`.** `before_request` körs i
+  registreringsordning, så inga veckopengar bokförs i en databas som ändå
+  ska raderas.
+- **Lägg aldrig en hjälpfunktion mellan `@app.route` och vyn.** Dekoratorn
+  fäster på nästa funktion – `index` tappade sin rutt på det viset och 28
+  tester föll med `BuildError: Could not build url for endpoint 'index'`.
 
 - **Tar man bort en automatisk veckopeng lägger appen en nollpost på samma
   datum.** Utan den skulle nästa sidvisning bokföra lördagen igen – posten
@@ -126,9 +156,11 @@ Inget av det här är beställt än – det är sådant som ligger nära till ha
 | `templates/index.html` | Startvyn med alla barn |
 | `templates/child.html` | Barnsidan med historik och formulär |
 | `templates/login.html` | Inloggningen |
+| `templates/setup.html` | Spärrsidan när lagringen är osäker |
 | `static/style.css` | Utseendet, ljust och mörkt läge |
 | `Procfile` | Startkommandot Railway använder |
 | `tests/test_veckopeng.py` | 34 tester för pengar, lördagar och saldon |
 | `tests/test_auth.py` | 11 tester för inloggningen |
+| `tests/test_lagring.py` | Spärren, ingående saldo, backup-påminnelsen |
 | `tests/test_valuta.py` | 16 tester för CAD, kursen och momsen |
 | `tests/test_sakerhet.py` | 8 tester för volymen, larmet och säkerhetskopian |

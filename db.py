@@ -131,6 +131,25 @@ def init(conn: sqlite3.Connection) -> None:
     conn.commit()
 
 
+# --- inställningar som ska överleva omstarter ---------------------------
+
+
+def get_setting(conn: sqlite3.Connection, nyckel: str) -> str | None:
+    rad = conn.execute(
+        "SELECT value FROM setting WHERE key = ?", (nyckel,)
+    ).fetchone()
+    return rad["value"] if rad else None
+
+
+def set_setting(conn: sqlite3.Connection, nyckel: str, varde: str) -> None:
+    conn.execute(
+        "INSERT INTO setting (key, value) VALUES (?, ?)"
+        " ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (nyckel, varde),
+    )
+    conn.commit()
+
+
 # --- barn ---------------------------------------------------------------
 
 
