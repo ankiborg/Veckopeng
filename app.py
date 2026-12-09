@@ -30,6 +30,12 @@ from money import AmountError, format_ore, ore_to_input, parse_amount
 
 DEFAULT_WEEKLY_ORE = 2500  # 25 kr
 
+SENASTE_BACKUP = "senaste_backup"
+# Efter så här många dagar påminner startsidan om en ny kopia. Volymen
+# skyddar mot deployer, men inte mot ett raderat projekt eller ett
+# felklick – och det här är familjens enda kopia.
+BACKUP_PAMINNELSE_DAGAR = 30
+
 app = Flask(__name__)
 # En säkerhetskopia är några hundra kB. Taket stoppar en felvald film.
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
@@ -55,6 +61,40 @@ def _close_db(_exc):
     c = g.pop("db", None)
     if c is not None:
         c.close()
+
+
+# Sidor som måste fungera även medan lagringen är osäker: inloggningen,
+# nedladdningen (man ska hinna rädda det som finns) och vägen förbi spärren.
+UTANFOR_SPARREN = {
+    "static", "login", "logout", None,
+    "download_backup", "skip_setup", "setup",
+}
+
+
+@app.before_request
+def _krav_pa_lagring():
+    """Visa en spärrsida i stället för appen när inget sparas.
+
+    Fram till nu satt varningen som en röd ruta högst upp. Den gick att
+    skrolla förbi, och gjordes det – saldona försvann en andra gång. En
+    sida man måste klicka sig förbi blir sedd.
+    """
+    if db.sparas_sakert() or session.get("strunta_i_lagring"):
+        return None
+    if request.endpoint in UTANFOR_SPARREN:
+        return None
+    # 200, inte 503: Railways healthcheck läser statuskoden och skulle tolka
+    # en felkod som en trasig deploy och starta om tjänsten i en loop.
+    return render_template("setup.html", sparrsida=True)
+
+
+@app.post("/lagring/fortsatt")
+def skip_setup():
+    # Bara för den här webbläsarsessionen. Nästa gång appen öppnas står
+    # spärren där igen, för problemet är inte löst förrän volymen finns.
+    session["strunta_i_lagring"] = True
+    flash("Appen fungerar, men det du skriver in kan försvinna.", "fel")
+    return redirect(url_for("index"))
 
 
 @app.before_request
@@ -117,12 +157,28 @@ app.jinja_env.filters["falt"] = ore_to_input
 # --- vyer ----------------------------------------------------------------
 
 
+def backup_alder() -> int | None:
+    """Dagar sedan senaste nedladdade säkerhetskopia, None om ingen finns."""
+    sparad = db.get_setting(conn(), SENASTE_BACKUP)
+    if not sparad:
+        return None
+    try:
+        return (today() - parse_date(sparad)).days
+    except ValueError:
+        return None
+
+
 @app.route("/")
 def index():
     children = db.list_children(conn())
+    alder = backup_alder()
     return render_template(
         "index.html",
         children=children,
+        backup_alder=alder,
+        backup_dags=(
+            bool(children) and (alder is None or alder >= BACKUP_PAMINNELSE_DAGAR)
+        ),
         total=db.total_owed(conn()),
         next_saturday=allowance.next_saturday(),
         weekday_name=weekday_name,
@@ -186,7 +242,23 @@ def add_child():
         flash("Startdatumet är inget giltigt datum.", "fel")
         return redirect(url_for("index"))
 
+    # Ingående saldo. Behövs när barnen läggs in på nytt efter att något
+    # gått förlorat – utan det får man knappa in historiken post för post.
+    ingaende_text = (request.form.get("opening") or "").strip()
+    ingaende = 0
+    if ingaende_text:
+        try:
+            ingaende = parse_amount(ingaende_text)
+        except AmountError as exc:
+            flash(str(exc), "fel")
+            return redirect(url_for("index"))
+
     child_id = db.add_child(conn(), name, weekly, start)
+    if ingaende:
+        db.add_transaction(
+            conn(), child_id, today().isoformat(), ingaende,
+            "manuell", "Ingående saldo",
+        )
     allowance.accrue_all(conn())
     flash(f"{name} är tillagd.", "ok")
     return redirect(url_for("child", child_id=child_id))
@@ -337,6 +409,7 @@ def download_backup():
         max_age=0,
     )
     svar.call_on_close(lambda: os.unlink(tmp))
+    db.set_setting(conn(), SENASTE_BACKUP, today().isoformat())
     return svar
 
 

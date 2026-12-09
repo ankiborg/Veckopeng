@@ -391,6 +391,64 @@ input[type="password"] {
   border-radius: 10px;
 }
 
+/* --- spärrsidan när lagringen är osäker --- */
+
+.sparr {
+  background: var(--kort);
+  border: 2px solid var(--minus);
+  border-radius: var(--radie);
+  padding: 1.25rem;
+  margin-top: 1rem;
+}
+
+.sparr h1 { margin: 0 0 .75rem; font-size: 1.4rem; color: var(--minus); }
+.sparr .ingress { margin: 0 0 .75rem; font-size: .95rem; }
+
+.sparr .steg {
+  margin: 1rem 0;
+  padding-left: 1.3rem;
+  display: grid;
+  gap: .5rem;
+  font-size: .95rem;
+}
+
+.sparr code {
+  padding: .05rem .3rem;
+  border-radius: 5px;
+  background: var(--papper);
+  border: 1px solid var(--linje);
+  font-size: .9em;
+}
+
+.sparr-knappar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  margin: 1.25rem 0 .75rem;
+}
+
+.sparr-knappar .knapp {
+  flex: 1 1 14rem;
+  text-align: center;
+  background: var(--plus);
+  border-color: var(--plus);
+  color: #fff;
+}
+
+button.lank {
+  padding: .7rem .2rem;
+  border: 0;
+  background: none;
+  color: var(--svag);
+  font-weight: 400;
+  text-decoration: underline;
+}
+
+button.lank:hover { color: var(--text); }
+
+.tagg.varning { border-color: var(--minus); color: var(--minus); }
+
 /* --- minus alltid rött, sist så inget annat hinner före --- */
 
 .summa-belopp.minus,

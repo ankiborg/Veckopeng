@@ -14,7 +14,7 @@
   </header>
 
   <main>
-    {% if request.endpoint != 'login' %}
+    {% if request.endpoint not in ('login', 'setup') and not sparrsida %}
       {# Två lägen per telefon: kronor eller dollar, och i dollar även
          prislappspris före moms. Sparas i sessionskakan. #}
       <form method="post" action="{{ url_for('set_display') }}" class="visning">
@@ -36,7 +36,8 @@
       </form>
     {% endif %}
 
-    {% if not sparas_sakert %}
+    {# Spärrsidan säger samma sak, utförligare – då blir rutan en dubblett. #}
+    {% if not sparas_sakert and not sparrsida %}
       <div class="larm">
         <strong>Barnen och saldona sparas inte.</strong>
         Appen har ingen volym på Railway, så allt försvinner vid nästa deploy.

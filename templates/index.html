@@ -46,12 +46,33 @@
         <input type="date" name="start_date" value="{{ today }}">
         <small>Lördagar före det här datumet bokförs inte.</small>
       </label>
+      <label>
+        Saldo just nu (valfritt)
+        <input type="text" name="opening" inputmode="decimal"
+               autocomplete="off" placeholder="T.ex. 240">
+        <small>
+          Vad barnet redan har tjänat in. Bokförs som en ingående post, så
+          du slipper knappa in historiken rad för rad.
+        </small>
+      </label>
       <button type="submit">Lägg till</button>
     </form>
   </details>
 
-  <details class="panel" {% if not sparas_sakert %}open{% endif %}>
-    <summary>Säkerhetskopia</summary>
+  <details class="panel" {% if not sparas_sakert or backup_dags %}open{% endif %}>
+    <summary>
+      Säkerhetskopia
+      {% if not children %}{# en tom app har inget att förlora #}
+      {% elif backup_alder is none %}
+        <span class="tagg varning">ingen tagen</span>
+      {% elif backup_dags %}
+        <span class="tagg varning">{{ backup_alder }} dagar sedan</span>
+      {% else %}
+        <span class="tagg">
+          {% if backup_alder == 0 %}i dag{% else %}{{ backup_alder }} dagar sedan{% endif %}
+        </span>
+      {% endif %}
+    </summary>
     <div class="stack">
       <p class="hjalp">
         Hela appen – barn, saldon och historik – i en fil. Spara den i Filer
